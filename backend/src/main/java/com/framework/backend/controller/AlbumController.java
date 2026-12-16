@@ -2,6 +2,7 @@ package com.framework.backend.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.framework.backend.annotation.Log;
+import com.framework.backend.attachment.service.FileOperator;
 import com.framework.backend.common.MyPage;
 import com.framework.backend.common.ResponseData;
 import com.framework.backend.common.exception.BusinessException;
@@ -10,6 +11,7 @@ import com.framework.backend.model.entity.Album;
 import com.framework.backend.model.entity.Photo;
 import com.framework.backend.service.AlbumService;
 import com.framework.backend.service.PhotoService;
+import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +29,9 @@ import org.springframework.web.multipart.MultipartFile;
 public class AlbumController {
   @Autowired AlbumService albumService;
   @Autowired PhotoService photoService;
+
+  @Resource(name = "${base.utility.file.operator}")
+  FileOperator fileOperator;
 
   /**
    * 获取相册列表
@@ -90,24 +95,16 @@ public class AlbumController {
     if (files == null || files.length == 0 || albumId == null) {
       throw new BusinessException("参数为空，上传失败！");
     }
-    List<String> fileNames = minIoUtil.upload(files);
     List<Photo> photos = new ArrayList<>();
-    if (fileNames.size() > 0) {
-      for (String fileName : fileNames) {
-        String path = address + "/" + bucketName + "/" + fileName;
-        Photo photo = new Photo(path, albumId, "");
+    for(MultipartFile file : files){
+      if(!file.isEmpty()){
+        String fileId = fileOperator.upload(file, "album");
+        Photo photo = new Photo(fileId, albumId, "");
         photos.add(photo);
       }
-    } else {
-      return new ResponseResult<>(ResponseResultCode.Error, "操作失败");
     }
-
-    int i = photoService.addPhoto(photos);
-    if (i > 0) {
-      result = new ResponseResult<>(ResponseResultCode.Success, "操作成功", "成功添加" + i + "条数据");
-    } else {
-      result = new ResponseResult<>(ResponseResultCode.Error, "操作失败");
-    }
+    // 批量新增照片
+    photoService.addPhoto(photos);
   }
 
   /**

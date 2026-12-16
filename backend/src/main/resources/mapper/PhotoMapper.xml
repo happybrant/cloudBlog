@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.framework.backend.mapper.PhotoMapper">
+
+    <resultMap type="com.framework.backend.model.entity.Photo" id="photoResultMap">
+        <id column="id" property="id"/>
+        <result column="path" property="fileId"/>
+        <result column="album_id" property="albumId"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="file_path" property="filePath"/>
+    </resultMap>
+
+    <select id="selectPhotoListWithFilePath" resultMap="photoResultMap">
+        SELECT
+            ts_photo.id,
+            ts_photo.album_id,
+            ts_photo.description,
+            ts_photo.status,
+            ts_photo.create_time,
+            UA.full_path AS file_path
+        FROM ts_photo
+        LEFT JOIN utility_attachment UA ON ts_photo.file_id = UA.id
+        WHERE ts_photo.album_id = #{albumId}
+          AND ts_photo.status = #{status}
+        ORDER BY ts_photo.create_time DESC
+    </select>
+
+</mapper>

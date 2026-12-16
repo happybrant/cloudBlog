@@ -38,11 +38,8 @@ public class PhotoService {
    * @return
    */
   public Page<Photo> getPhotoList(int pageIndex, int pageSize, int albumId) {
-    QueryWrapper<Photo> queryWrapper = new QueryWrapper<>();
-    queryWrapper.eq("album_id", albumId);
-    queryWrapper.eq("status", BlogConstant.PUBLISH_STATUS);
     Page<Photo> photoPage = new Page<>(pageIndex, pageSize);
-    return photoMapper.selectPage(photoPage, queryWrapper);
+    return (Page<Photo>) photoMapper.selectPhotoListWithFilePath(photoPage, albumId, BlogConstant.PUBLISH_STATUS);
   }
 
   /**

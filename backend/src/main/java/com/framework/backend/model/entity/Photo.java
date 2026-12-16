@@ -16,8 +16,8 @@ import lombok.NoArgsConstructor;
 @TableName(value = "ts_photo")
 public class Photo extends MyBaseEntity {
   /** 图片路径 */
-  @TableField("path")
-  private String path;
+  @TableField("file_id")
+  private String fileId;
 
   /** 所属相册id */
   @TableField("album_id")
@@ -27,11 +27,15 @@ public class Photo extends MyBaseEntity {
   @TableField("description")
   private String description;
 
-  public Photo(String path, int albumId, String description) {
-    this.path = path;
+  public Photo(String fileId, int albumId, String description) {
+    this.fileId = fileId;
     this.albumId = albumId;
     this.description = description;
+    this.status = 1;
   }
 
   private Integer status;
+
+  @TableField(exist = false)
+  private String filePath;
 }
